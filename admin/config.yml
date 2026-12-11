@@ -1,0 +1,161 @@
+# Panel de publicación de MujerGlobal (Sveltia CMS)
+# El inicio de sesión con GitHub lo gestiona un pequeño servicio gratuito en Cloudflare (ver GUIA-LANZAMIENTO.md, paso 4).
+# Repositorio de GitHub donde se guardan los artículos.
+backend:
+  name: github
+  repo: soniagilruz-byte/mujerglobal
+  branch: main
+  # base_url: https://mujerglobal-cms-auth.TU-CUENTA.workers.dev   (se rellena en el paso 4)
+
+locale: es
+site_url: https://mujerglobal.es
+display_url: https://mujerglobal.es
+logo_url: /favicon.svg
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: posts
+    label: Artículos
+    label_singular: Artículo
+    folder: src/content/posts
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{titulo}} · {{categoria}}'
+    sortable_fields: [fecha, titulo, categoria]
+    view_filters:
+      - { label: Borradores, field: borrador, pattern: true }
+      - { label: Destacados, field: destacado, pattern: true }
+      - { label: Recomendados, field: recomendado, pattern: true }
+    view_groups:
+      - { label: Categoría, field: categoria }
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - name: categoria
+        label: Categoría
+        widget: select
+        hint: Decide la dirección del artículo, p. ej. mujerglobal.es/maquillaje/titulo-del-articulo/
+        options:
+          - { label: Cuidado facial, value: cuidado-facial }
+          - { label: Maquillaje, value: maquillaje }
+          - { label: Cabello, value: cabello }
+          - { label: Tratamientos, value: tratamientos }
+          - { label: Fragancias, value: fragancias }
+          - { label: Belleza, value: belleza }
+          - { label: Tendencias, value: tendencias }
+          - { label: Lifestyle, value: lifestyle }
+      - name: descripcion
+        label: Descripción para Google
+        widget: text
+        hint: 1 o 2 frases (unos 150 caracteres). Sale en Google y bajo el título.
+      - { name: imagen, label: Imagen principal, widget: image }
+      - name: imagenFoco
+        label: Recorte de la foto
+        widget: select
+        required: false
+        hint: Qué parte de la foto debe verse siempre cuando la web la recorta (portada, listados).
+        options:
+          - { label: Centro, value: center }
+          - { label: Arriba (caras, cabezas), value: top }
+          - { label: Un poco por arriba, value: 50% 30% }
+          - { label: Abajo, value: bottom }
+          - { label: Izquierda, value: left }
+          - { label: Derecha, value: right }
+      - { name: imagenAlt, label: Descripción de la imagen, widget: string, required: false, hint: Qué se ve en la foto (ayuda a Google y a personas con discapacidad visual). }
+      - { name: fecha, label: Fecha de publicación, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss' }
+      - { name: body, label: Texto del artículo, widget: markdown }
+      - name: productos
+        label: Dónde comprarlo (enlaces de afiliado)
+        label_singular: Producto
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.nombre}} · {{fields.tienda}}'
+        fields:
+          - { name: nombre, label: Producto, widget: string }
+          - { name: tienda, label: Tienda, widget: string, required: false, hint: 'Ej.: Amazon, Primor, Druni, Sephora' }
+          - { name: url, label: Enlace de compra, widget: string }
+          - { name: precio, label: Precio aproximado, widget: string, required: false, hint: 'Ej.: 24,95 €' }
+          - { name: nota, label: Comentario corto, widget: string, required: false, hint: 'Ej.: Mi favorito calidad-precio' }
+          - { name: imagen, label: Foto del producto, widget: image, required: false }
+      - name: relacionados
+        label: Artículos relacionados (opcional)
+        hint: Artículos del mismo tema que se recomiendan al final («Si te interesa este tema…»). Ayuda a Google y a tus lectoras.
+        widget: relation
+        collection: posts
+        value_field: '{{slug}}'
+        search_fields: [titulo]
+        display_fields: [titulo]
+        multiple: true
+        required: false
+      - { name: destacado, label: Destacado en portada, widget: boolean, default: false }
+      - { name: recomendado, label: «MujerGlobal recomienda», widget: boolean, default: false }
+      - { name: borrador, label: Borrador (no se publica todavía), widget: boolean, default: false }
+      - { name: tituloSeo, label: Título para Google (opcional), widget: string, required: false, hint: Solo si quieres un título más corto en Google. }
+
+  - name: paginas
+    label: Páginas
+    label_singular: Página
+    folder: src/content/paginas
+    create: false
+    delete: false
+    extension: md
+    format: frontmatter
+    identifier_field: titulo
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - { name: descripcion, label: Descripción para Google, widget: text, required: false }
+      - { name: body, label: Texto, widget: markdown }
+
+  # Portada: los 5 artículos del carrusel (en orden; la 1 es la primera que se ve)
+  - name: ajustes
+    label: Portada
+    files:
+      - name: portada
+        label: Portada (carrusel)
+        file: src/data/portada.json
+        format: json
+        fields:
+          - name: carrusel1
+            label: Carrusel · diapositiva 1 (la primera que se ve)
+            widget: relation
+            collection: posts
+            value_field: '{{slug}}'
+            search_fields: [titulo]
+            display_fields: [titulo]
+          - name: carrusel2
+            label: Carrusel · diapositiva 2
+            widget: relation
+            collection: posts
+            value_field: '{{slug}}'
+            search_fields: [titulo]
+            display_fields: [titulo]
+          - name: carrusel3
+            label: Carrusel · diapositiva 3
+            widget: relation
+            collection: posts
+            value_field: '{{slug}}'
+            search_fields: [titulo]
+            display_fields: [titulo]
+          - name: carrusel4
+            label: Carrusel · diapositiva 4
+            widget: relation
+            collection: posts
+            value_field: '{{slug}}'
+            search_fields: [titulo]
+            display_fields: [titulo]
+          - name: carrusel5
+            label: Carrusel · diapositiva 5
+            widget: relation
+            collection: posts
+            value_field: '{{slug}}'
+            search_fields: [titulo]
+            display_fields: [titulo]
